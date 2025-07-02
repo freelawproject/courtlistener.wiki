@@ -55,6 +55,15 @@ Here's what to do:
 4. Tell the user to try again.
 
 
+# User wants to change their username
+
+We don't do this often, and users can't do it themselves, but it's pretty simple:
+
+1. Verify that they are the account owner by receiving a verified email from them.
+
+2. Change their username in the admin site.
+
+
 # User wants to change their email, after losing control of previous one
 
 If a user cannot prove that they own an email address, we can't help them, but the good news is, they can log in and change their email address themselves. If, however, they've forgotten their log in information, there's nothing we can do.
