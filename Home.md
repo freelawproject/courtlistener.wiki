@@ -14,6 +14,7 @@ Think there's something missing below? Wish you understood something? Tell someb
  - [I can't log in, but I changed my password][username-vs-email]
  - [My email address is blocked][blocked-emails]
  - [I can't log in after changing my email address][changed-email]
+ - [Can I change my username?][username]
  - [How to handle disputed membership payments][d-mem]
  - [I leaked my API token. Help!][token]
 
@@ -58,6 +59,7 @@ Think there's something missing below? Wish you understood something? Tell someb
 [disputed-payment]: https://github.com/freelawproject/courtlistener/wiki/Payment-and-Donation-Tasks#a-payment-is-disputed
 [d-mem]: https://github.com/freelawproject/courtlistener/wiki/How-to-handle-disputed-memberships
 [token]: https://github.com/freelawproject/courtlistener/wiki/How-to-update-an-API-token
+[username]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#user-wants-to-change-their-username
 
 ## Developer documentation
 
