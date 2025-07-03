@@ -1,23 +1,24 @@
 ## Table of Contents
 
 - [Incremental Approach](#Incremental-Approach)
+    - [How to toggle new templates in dev](#Using-the-waffle-flag-in-dev-how-to-toggle-new-templates)
 - [TailwindCSS Overview](#TailwindCSS)
-	- [Tailwind summary](#TailwindCSS-Summary)
+    - [Tailwind summary](#TailwindCSS-Summary)
 - [Django Cotton Overview](#Django-Cotton)
-	- [Django Cotton Conventions](#Django-Cotton-Conventions)
-	- [Component Attributes](#Component-Attributes)
-	- [Slots](#Slots)
-	- [Component Library](#Component-Library)
-	- [Django Cotton Summary](#Django-Cotton-Summary)
+    - [Django Cotton Conventions](#Django-Cotton-Conventions)
+    - [Component Attributes](#Component-Attributes)
+    - [Slots](#Slots)
+    - [Component Library](#Component-Library)
+    - [Django Cotton Summary](#Django-Cotton-Summary)
 - [AlpineJS Overview](#AlpineJS)
-	- [Alpine Conventions](#Alpine-Conventions)
-	- [Defining an Alpine section](#Defining-an-Alpine-section)
-	- [Usage restrictions](#Usage-restrictions)
-	- [Types of scripts](#Types-of-Alpine-Scripts)
-	  - [Plugins](#Alpine-plugins)
-	  - [Components](#Component-scripts)
-	  - [Composables](#Composables)
-	- [Alpine Summary](#Alpine-Summary)
+    - [Alpine Conventions](#Alpine-Conventions)
+    - [Defining an Alpine section](#Defining-an-Alpine-section)
+    - [Usage restrictions](#Usage-restrictions)
+    - [Types of scripts](#Types-of-Alpine-Scripts)
+    - [Plugins](#Alpine-plugins)
+      - [Components](#Component-scripts)
+      - [Composables](#Composables)
+    - [Alpine Summary](#Alpine-Summary)
 - [tl;dr](#tldr)
 
 ---
@@ -49,7 +50,7 @@ This new stack means we now STOP using some tools from the old templates. In par
 
 ---
 
-### Incremental Approach
+## Incremental Approach
 
 The incremental roll-out is managed transparently by the `IncrementalNewTemplateMiddleware`, which checks the waffle flag and if enabled, swaps the old template with the new one. To do this, we append `v2_` to the name of the template *exactly as it's referenced in the view*, which means if the template is referenced as `"help/index.html"`, then the new template should be in `"v2_help/index.html"`, **not** `"help/v2_index.html"`.
 
@@ -74,6 +75,19 @@ To help ensure the old and new templates remain in sync, we include a prominent 
 ```
 
 </details>
+
+### Using the waffle flag in dev: how to toggle new templates
+
+Waffle flags are instances of the `Flag` model, which has its own admin page (`/admin/waffle/flag`). When you load any page in CourtListener in your dev environment for the first time, Django automatically creates the flag in an active state if no flag with the same name existed in your DB already (please note this is not Waffle's default behavior, see our settings [here][waffle-settings]). This is why you get the new templates in your local environment without doing anything, even if you don't see them in the live site.
+
+To turn new templates off, you simply need to modify the flag with the name `use_new_design` if it was created by Django, or create it yourself in a disabled state. Waffle flags allow for many different settings, but using the `everyone` field overrides all other options, so simply toggling that field is enough to change between old and new templates.
+
+![Screenshot from 2025-07-03 15-26-40](https://github.com/user-attachments/assets/1c6c3010-6315-40f9-b44e-bea965de7513)
+
+With the above configuration you'll see old templates only.
+
+[waffle-settings]: https://github.com/freelawproject/courtlistener/blob/main/cl/settings/third_party/waffle.py
+
 
 ---
 
