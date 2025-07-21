@@ -79,7 +79,7 @@ In general, a value under about 100 is good, and under 500 is fine. If you hit 1
 You can scale up a deployment with something like:
 
 ```
-kubectl scale deployment celery-batch0 --replicas=1
+kubectl -n court-listener scale deployment celery-batch0 --replicas=1
 ```
 
 That would give you one worker, which would dutifully process the `batch0` queue one item at a time. Nice! 
