@@ -6,7 +6,9 @@ The general idea is to (1), figure out which component of the site is broken and
 
 This part is pretty hard at the moment. First steps:
 
-1. Try the [health check endpoint][health]. It's easy and fast and often revealing.
+1. Check the Keep it up public Dashboard [here](https://cloudwatch.amazonaws.com/dashboard.html?dashboard=Keepitup&context=eyJSIjoidXMtZWFzdC0xIiwiRCI6ImN3LWRiLTk2ODY0MjQ0MTY0NSIsIlUiOiJ1cy1lYXN0LTFfa0FmRUtwMXRsIiwiQyI6IjQzNjludGRpMDQ2aXJua21iZDAxZnA4MDg1IiwiSSI6InVzLWVhc3QtMTpjZTc4ZTlkMy04YjA3LTQ0ZDQtOGVhOS0yOWI4NTM2OTU2YjMiLCJPIjoiYXJuOmF3czppYW06Ojk2ODY0MjQ0MTY0NTpyb2xlL3NlcnZpY2Utcm9sZS9DV0RCU2hhcmluZy1QdWJsaWNSZWFkT25seUFjY2Vzcy0wOFI2RzdSWSIsIk0iOiJQdWJsaWMifQ==) 
+
+2. Try the [health check endpoint][health]. It's easy and fast and often revealing.
 
 1. Look [at Sentry][s] and see what kinds of errors it's reporting. It'll often give you a good lead about where to begin. 
 
