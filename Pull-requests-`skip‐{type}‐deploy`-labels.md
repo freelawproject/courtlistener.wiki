@@ -1,4 +1,4 @@
-This page contains more detail on the type of pods affected by each `skip-{type}-deploy` label
+This page contains more detail on the type of pods affected by each `skip-{type}-deploy` label. See the deployment code [here](https://github.com/freelawproject/courtlistener/blob/main/.github/workflows/docker-build.yml)
 
 ### skip-web-deploy
 Using this label will skip the update of `cl-python` pods. These contain the whole Django app that responds user's requests through the web, including API requests.
