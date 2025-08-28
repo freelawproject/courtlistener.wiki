@@ -103,12 +103,28 @@ The way Tailwind generates the final CSS stylesheet is by scanning all the direc
 
 This also means the classes **should never be dynamically added** to the HTML. If you do something like `text-greyscale-${this.isActive ? '800' : '400'}`, it will **NOT** be recognized by tailwind. Instead you should do `${this.isActive ? 'text-greyscale-800' : 'text-greyscale-400'}` or some other way in which the full class name is visible before any code execution.
 
+#### Third Party CSS
+
+Some JS libraries require their own stylesheets (e.g. `Flatpickr`). For these cases we have a special directory for upstream code in `/assets/static-global/css/third_party` where third party stylesheets should be saved **unchanged**.
+
+##### Keep in mind
+- Any customizations should be in the form of overrides in Tailwind's input file (`/assets/tailwind/input.css`).
+- If the third party stylesheet **WILL** be used in every template:
+  - Include the non-minified version only.
+  - Import the CSS at the top of Tailwind's input file like so: `@import '../static-global/css/third_party/<library_name>.css';`
+  - This ensures the CSS is included in Tailwind's bundle and therefore is minified in production.
+- If the third party stylesheet **WILL NOT** be used in every template:
+  - Include both minified and non-minified versions.
+  - Import the CSS only in the templates that require it.
+  - Use conditional `<link>` tags in the `head` block of those templates, so the non-minified version is used when `DEBUG=True`, and the minified one otherwise.
+
 #### TailwindCSS Summary
 
 - Include branding values in `tailwind.config.js`.
 - Include custom styles in `input.css`, but avoid doing so unless necessary.
 - Include files with Tailwind classes in the `content` section of the `tailwind.config.js` file.
 - Do not generate classes dynamically, or Tailwind will NOT include them in the final stylesheet.
+- Import third party CSS that is used everywhere at the top of Tailwind's input file.
 
 [maintainability]: https://v3.tailwindcss.com/docs/utility-first#maintainability-concerns
 
