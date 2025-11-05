@@ -223,6 +223,12 @@ for Intellij/PyCharm/et al.
 
 1. We are beginning to use mypy to add type hints to our Python code. New code should include hints, and updates to old code should add hints to the old code. The idea is for our hints to gradually get better and more complete. Our Github Action for mypy is in `lint.yml`, and should be updated to run against any areas that have hints. This just takes a second once mypy is working properly on a file or module.
 
+   Add new file/module to `lint.yml`.
+
+   Run mypy with:
+
+       docker exec -it cl-django mypy --follow-imports=skip --exclude 'migrations/*' <full filepath (eg., cl/recap/utils.py)>
+
 1. We have an editorconfig, an eslint configuration, and a black configuration.
 Please use them.
 
