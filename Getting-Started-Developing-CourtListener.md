@@ -227,7 +227,10 @@ for Intellij/PyCharm/et al.
 
    Run mypy with:
 
-       docker exec -it cl-django mypy --follow-imports=skip --exclude 'migrations/*' <full filepath (eg., cl/recap/utils.py)>
+       docker exec -it cl-django mypy \
+          --follow-imports=skip \
+          --exclude 'migrations/*' \
+          <full filepath (eg., cl/recap/utils.py)> 
 
 1. We have an editorconfig, an eslint configuration, and a black configuration.
 Please use them.
