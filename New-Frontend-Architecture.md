@@ -78,13 +78,21 @@ To help ensure the old and new templates remain in sync, we include a prominent 
 
 ### Using the waffle flag in dev: how to toggle new templates
 
-Waffle flags are instances of the `Flag` model, which has its own admin page (`/admin/waffle/flag`). When you load any page in CourtListener in your dev environment for the first time, Django automatically creates the flag in an active state if no flag with the same name existed in your DB already (please note this is not Waffle's default behavior, see our settings [here][waffle-settings]). This is why you get the new templates in your local environment without doing anything, even if you don't see them in the live site.
+Waffle flags are instances of the `Flag` model, which has its own admin page (`/admin/waffle/flag`). When you load any page in CourtListener in your dev environment for the first time, Waffle automatically creates the flag in a disabled state if no flag with the same name existed in your DB already. This means you need to manually enable the flag to see new templates.
 
-To turn new templates off, you simply need to modify the flag with the name `use_new_design` if it was created by Django, or create it yourself in a disabled state. Waffle flags allow for many different settings, but using the `everyone` field overrides all other options, so simply toggling that field is enough to change between old and new templates.
+To turn new templates on, you simply need to modify the flag with the name `use_new_design` if it was created by Waffle, or create it yourself in an enabled state. Waffle flags allow for many different settings, but using the `everyone` field overrides all other options and enables/disables the flag for all users, so simply toggling that field is enough to change between old and new templates.
 
 ![Screenshot from 2025-07-03 15-26-40](https://github.com/user-attachments/assets/1c6c3010-6315-40f9-b44e-bea965de7513)
 
 With the above configuration you'll see old templates only.
+
+You can also create/update the flag from the Django shell. For example, to enable an existing flag run `python manage.py shell_plus` then:
+
+```python
+flag = Flag.objects.get(name="use_new_design")
+flag.everyone = True
+flag.save()
+```
 
 [waffle-settings]: https://github.com/freelawproject/courtlistener/blob/main/cl/settings/third_party/waffle.py
 
