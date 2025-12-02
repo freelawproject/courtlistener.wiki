@@ -84,3 +84,9 @@ Think there's something missing below? Wish you understood something? Tell someb
  - [The Architecture][new]
 
 [new]: https://github.com/freelawproject/courtlistener/wiki/_new
+
+## Join the Discussion
+
+ - Check out the [Discussion][dis] forum to learn and answer questions on CourtListener.
+
+[dis]: https://github.com/freelawproject/courtlistener/discussions
