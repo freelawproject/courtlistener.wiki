@@ -17,6 +17,15 @@ Think there's something missing below? Wish you understood something? Tell someb
  - [Can I change my username?][username]
  - [How to handle disputed membership payments][d-mem]
  - [I leaked my API token. Help!][token]
+ - [How to block API access][block-api]
+
+[username-vs-email]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#cant-sign-in-despite-resetting-password
+[blocked-emails]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#blocked-email-addresses
+[changed-email]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#email-changed-incorrectly
+[username]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#user-wants-to-change-their-username
+[d-mem]: https://github.com/freelawproject/courtlistener/wiki/How-to-handle-disputed-memberships
+[token]: https://github.com/freelawproject/courtlistener/wiki/How-to-update-an-API-token
+[block-api]: https://github.com/freelawproject/courtlistener/wiki/How-to-block-a-user's-API-access
 
 ### For @recap.email
 
@@ -28,11 +37,17 @@ Think there's something missing below? Wish you understood something? Tell someb
 
  - [Merging two dockets][merge]
 
+[merge]: https://github.com/freelawproject/courtlistener/wiki/Clean-up-user-related-data-from-a-case
+
 ### For Payments
  - [Stripe emailed to say a payment is disputed][disputed-payment]
 
+[disputed-payment]: https://github.com/freelawproject/courtlistener/wiki/Payment-and-Donation-Tasks#a-payment-is-disputed
+
 ### For Servers
  - [Fixing an outage][outage]
+
+[outage]: https://github.com/freelawproject/courtlistener/wiki/Handling-an-Outage-if-Things-Are-Down
 
 ### For Replication
  - [Setting up a new replica for a customer][new-db]
@@ -42,24 +57,15 @@ Think there's something missing below? Wish you understood something? Tell someb
 [new-db]: https://github.com/freelawproject/courtlistener/wiki/Setting-up-Replication-for-a-new-Customer
 [new-table]: https://github.com/freelawproject/courtlistener/wiki/Adding-a-new-table-to-the-replication-server
 [stop-r]: https://github.com/freelawproject/courtlistener/wiki/Stopping-client-replication-services-upon-contract-termination
-[merge]: https://github.com/freelawproject/courtlistener/wiki/Clean-up-user-related-data-from-a-case
+
 
 ### For Data
  - [Removing a sealed document or handling a redacted one][redact]
  - [Importing Harvard Data][cap]
 
-
-
 [redact]: https://github.com/freelawproject/courtlistener/wiki/Sealing-or-redacting-a-document-on-CourtListener
 [cap]: https://github.com/freelawproject/courtlistener/wiki/Importing-Harvard-Data
-[outage]: https://github.com/freelawproject/courtlistener/wiki/Handling-an-Outage-if-Things-Are-Down
-[blocked-emails]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#blocked-email-addresses
-[changed-email]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#email-changed-incorrectly
-[username-vs-email]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#cant-sign-in-despite-resetting-password
-[disputed-payment]: https://github.com/freelawproject/courtlistener/wiki/Payment-and-Donation-Tasks#a-payment-is-disputed
-[d-mem]: https://github.com/freelawproject/courtlistener/wiki/How-to-handle-disputed-memberships
-[token]: https://github.com/freelawproject/courtlistener/wiki/How-to-update-an-API-token
-[username]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#user-wants-to-change-their-username
+
 
 ## Developer documentation
 
