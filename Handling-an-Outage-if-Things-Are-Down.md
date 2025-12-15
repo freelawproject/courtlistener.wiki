@@ -348,10 +348,39 @@ Another useful command is:
 
 That'll give you an overview of which Redis DB's are using the memory — A clue!
 
-Finally, this is a handy way to delete a lot of keys:
+This is a handy way to delete a lot of keys:
 
 `redis-cli -h $REDIS_HOST -n 1 --scan --pattern ':1:mlt-cluster*' | xargs redis-cli -n 1 del`
 
+You can also use Python to get a Markdown table of the top 40 largest keys:
+
+```python
+
+from cl.lib.redis_utils import get_redis_interface
+
+r = get_redis_interface("STATS")
+
+cursor = 0
+stats = []
+
+while True:
+    cursor, keys = r.scan(cursor=cursor, count=1000)
+    for key in keys:
+        size = r.memory_usage(key)
+        stats.append((key, size))
+    if cursor == 0:
+        break
+
+sorted_stats = sorted(stats, key=lambda x: x[1] or 0, reverse=True)
+
+print("| key | size (bytes) |")
+print("| --- | --- |")
+for key, size in sorted_stats[:40]:
+
+```
+
+> [!NOTE]
+> This script applies to a single Redis DB. If you want to explore another DB, update the `get_redis_interface` call to pass the correct DB name.
 
 ## Postgresql
 
