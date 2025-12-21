@@ -177,6 +177,10 @@ This design comports with [factor three][3] of the 12-factor app guidelines.
 For the most part, we use [Github flow][flow] to get our work done. Our [BDFL][bdfl] is [@mlissner][me]. For better and/or for worse,
 he doesn't care too much about git, provided things get done smoothly and his life is fairly easy. What that means generally is:
 
+1. Nearly everything you do should have an issue associated with it. Assuming your work does, your git branch should be named `$ISSUE_NUMBER-this-describes-the-issue-20251220`. This gives good context to the branch by providing its issue number, a short description of it, and the date it was created (don't use dashes in the date b/c that breaks the Free.law deployment).
+
+    If your change is so small that it doesn't need an issue, name your branch `tweak-fix-descritpion`. For example, a typo fix might be named `tweak-fix-typo`. 
+
 1. Commits should represent a unit of work. In other words, if you're working on a big feature, each commit should be a discrete step along the path of getting that feature ready to land. Bad or experimental work shouldn't be in a commit that you submit as part of a PR, if you can avoid it. Often, you can clean up your commits with an interactive rebase followed by a force push to your branch.
 
 2. After a code review has begun, **do not force push**. If you do, it makes it difficult for the next review to identify your latest changes. It's better to have a messy commit log during review than to force your poor reviewer to look at the entire PR again just to see the one or two lines you changed. After the review is completed, a force push might be used to clean things up, but a squash merge might do it too, and those are easy.
