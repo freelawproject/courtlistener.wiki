@@ -331,7 +331,99 @@ Counter([i['origin'] for i in sample])
 
 ## Redis
 
-Usually, Redis's problem is that it runs out of memory. You can see this by loading its memory chart in AWS, and you can analyze it with a few commands:
+Usually, Redis's problem is that it runs out of memory. You can start by reviewing Redis memory usage and then narrow down whether the problem comes from client connections or large datasets.
+
+Run the following command to get a snapshot of Redis memory usage:
+
+`redis-cli -h $REDIS_HOST INFO MEMORY`
+
+When analyzing memory, focus on these key metrics:
+- `used_memory`: Total number of bytes allocated by Redis using its allocator
+- `used_memory_rss`: Number of bytes that Redis allocated as seen by the OS.
+- `used_memory_overhead`: The sum in bytes of all overheads that the server allocated for managing its internal data structures
+- `used_memory_dataset`: Memory consumed by the actual dataset.
+- `used_memory_dataset_perc`: The percentage of used_memory_dataset out of the net memory usage.
+- `mem_clients_normal`:  Memory used by normal clients.
+
+Compare `used_memory_dataset` and `used_memory_overhead` to identify the nature of the memory issue:
+- If dataset memory dominates, the issue is likely caused by large keys or queues.
+- If overhead dominates, the problem is likely caused by client connections or internal Redis structures.
+
+Additionally, review `used_memory_rss` in relation to `used_memory`:
+
+- Ideally, `used_memory_rss` should be only slightly higher than `used_memory`.
+- If `used_memory_rss` >> `used_memory`, this often indicates external memory fragmentation. Investigate further using `allocator_frag_ratio` and `allocator_frag_bytes`. 
+- If `used_memory` >> `used_memory_rss`, it suggests that part of Redis memory has been swapped out by the operating system, which can lead to significant latency
+
+### Listing Redis clients
+
+To see raw client details:
+
+```bash
+redis-cli -h $REDIS_HOST CLIENT LIST
+```
+
+### High-level client status
+
+You can get a quick breakdown of active, idle, and blocked clients with the following command:
+
+```bash
+redis-cli -h $REDIS_HOST CLIENT LIST | awk '
+BEGIN {idle=0; active=0; blocked=0}
+{
+ idle_s=0;
+ for (i=1;i<=NF;i++) {
+  if ($i ~ /^idle=/) {
+   split($i,a,"=");
+   idle_s=a[2];
+  }
+  if ($i ~ /^flags=/ && $i ~ /b/) {
+   blocked++;
+  }
+ }
+ if (idle_s > 0) idle++;
+ else active++;
+}
+END {
+ print "active:", active;
+ print "idle:", idle;
+ print "blocked:", blocked;
+}'
+
+```
+This helps quickly answer:
+
+- Are there many idle connections?
+- Are clients blocked and potentially backing up commands?
+
+### Top clients by memory usage
+
+To identify which clients are consuming the most memory, use the following script. It prints client details sorted by total memory usage (tot-mem), highest first:
+
+```bash
+redis-cli -h $REDIS_HOST CLIENT LIST | \
+awk -F'[ =]' '{
+ for (i=1;i<=NF;i++) {
+  if ($i=="age") age=$(i+1);
+  if ($i=="idle") idle=$(i+1);
+  if ($i=="qbuf") qbuf=$(i+1);
+  if ($i=="tot-mem") totmem=$(i+1);
+  if ($i=="tot-cmds") totcmds=$(i+1);
+  if ($i=="events") events=$(i+1);
+  if ($i=="addr") addr=$(i+1);
+  if ($i=="name") name=$(i+1);
+  if ($i=="cmd") cmd=$(i+1);
+ }
+ printf "%8s %6s %6s %8s %8s %-7s %-22s %-15s %s\n",
+        age, idle, qbuf, totmem, totcmds, events, addr, name, cmd
+}' | sort -k4 -nr | head -20
+```
+
+## Dataset / Key Size Issues
+
+This category applies when `used_memory_dataset` dominates memory usage.
+
+### Identify large keys
 
 `redis-cli -h $REDIS_HOST --bigkeys`
 
@@ -341,12 +433,6 @@ This will show you some meaningless progress info followed by a summary. Things 
  - How big is the `celery` list? It should only have a few items, but sometimes it has a LOT. If it has a lot, Celery has fallen behind and needs more resources either directly (scale it up) or indirectly (the DB can't keep up with it, say).
 
 Sometimes, like in an emergency, you can just delete the large keys with: `DEL iauploads`. That worked in [#1460](https://github.com/freelawproject/courtlistener/issues/1460).
-
-Another useful command is:
-
-`redis-cli -h $REDIS_HOST INFO`
-
-That'll give you an overview of which Redis DB's are using the memory — A clue!
 
 This is a handy way to delete a lot of keys:
 
@@ -376,7 +462,7 @@ sorted_stats = sorted(stats, key=lambda x: x[1] or 0, reverse=True)
 print("| key | size (bytes) |")
 print("| --- | --- |")
 for key, size in sorted_stats[:40]:
-
+    print(f"| {key} | {size} |")
 ```
 
 > [!NOTE]
