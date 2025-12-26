@@ -231,10 +231,18 @@ for Intellij/PyCharm/et al.
 
    Run mypy with:
 
-       docker exec -it cl-django mypy \
+       docker exec cl-django mypy \
           --follow-imports=skip \
           --exclude 'migrations/*' \
           <full filepath (eg., cl/recap/utils.py)> 
+
+    Or you can run it with `uvx`. The first time you do this, it will install mypy temporarily, but it'll be instant on future runs b/c it will use your uv cache: 
+
+        uvx --python 3.13 \
+            --with django-stubs mypy 
+            --config-file= 
+            --follow-imports=skip 
+            --ignore-missing-imports
 
 1. We have an editorconfig, an eslint configuration, and a black configuration.
 Please use them.
