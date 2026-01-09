@@ -122,6 +122,245 @@ https://us-west-2.console.aws.amazon.com/athena/home?region=us-west-2#/query-edi
 
 That will get you a feel for the traffic. If you want to map IP addresses to users, [use the recipe here](https://github.com/freelawproject/courtlistener/issues/2597#issuecomment-1574107807).
 
+## Athena
+
+This section outlines the standard process for analyzing traffic patterns during an outage using our Athena log queries. The goal is to quickly identify anomalies in request volume, traffic sources, and endpoint distribution so our team can understand what changed and where to focus mitigation efforts.
+
+### 1. Identify the Affected Time Window
+
+Before running any log queries, the first step is to find the exact time window where the outage or performance issue happened. This makes sure that all subsequent results are aligned with the actual event.
+
+We usually use the following sources to pinpoint the window:
+
+- **RDS Proxy Metrics**
+  
+  These provide indicators when the database is in distress, especially when RDS Performance Insights becomes slow or stops reporting during incidents. Useful metrics include: `ClientConnections`, `DatabaseConnectionsCurrentlySessionPinned` and `DatabaseConnections`
+
+- **RDS Performance Insights**
+
+  Performance Insights gives more granular visibility if it’s still responsive. Key things to look for:
+  
+  -  **Average Active Sessions (AAS):** During outages, AAS typically shows a clear upward trend until the database hits its maximum number of connections.
+  - Many queries logged here include a short comment that provides context (e.g., user_id, URL, or Django view name). This can hint at which parts of the application or endpoints are contributing to the outage.
+
+> [!TIP]
+> Always make sure that the time ranges you are reviewing in RDS metrics, Performance Insights, and CloudWatch dashboards are set to UTC.
+All Athena queries and comparison tables assume UTC timestamps, so mixing time zones can lead to incorrect analysis or mismatched windows.
+
+### 2. Compare Website Traffic vs API Traffic
+
+Once the affected time window is identified, the next step is to compare website traffic vs API traffic. This helps pinpoint whether the spike or degradation originated from user-facing pages, automated clients, or API clients.
+
+Reviewing several hours before the outage window is especially useful because it establishes a baseline. With a baseline, we can clearly see when traffic begins to diverge from normal patterns. This also helps narrow down which sections of the application may be responsible for the degradation.
+
+#### Queries: 
+
+Here are the standard Athena queries used to extract hourly request counts for both website and API traffic. These queries can be adjusted depending on the date and time range being investigated:
+
+- Website Requests
+
+For non-API requests, feeds and podcasts are excluded because they are cached and typically not a source of database load:
+
+```sql
+SELECT
+    date_trunc(
+        'hour',
+        parse_datetime(
+            concat(cast(date AS varchar), ' ', time),
+            'yyyy-MM-dd HH:mm:ss'
+        )
+    ) AS request_hour,
+    COUNT(*) AS requests
+FROM cloudfront_logs
+WHERE 
+    "date" = DATE '2026-01-07'
+    AND "time" BETWEEN '18:00:00' and '23:59:59'
+    AND "method" = 'GET'
+    AND "uri" NOT LIKE '%feed%'
+    AND "uri" NOT LIKE '%/api%'
+    AND "uri" NOT LIKE '%/podcast%'
+    AND "uri" NOT LIKE '%ses%'
+    AND "status" != 403
+    AND "status" != 429
+GROUP BY 1
+ORDER BY request_hour ASC;
+```
+
+- API Requests
+
+For API traffic, we exclude the search endpoint because it does not hit the database and typically does not contribute to DB saturation:
+
+```sql
+SELECT
+    date_trunc(
+        'hour',
+        parse_datetime(
+            concat(cast(date AS varchar), ' ', time),
+            'yyyy-MM-dd HH:mm:ss'
+        )
+    ) AS request_hour,
+    COUNT(*) AS requests
+FROM cloudfront_logs
+WHERE
+    "date" = DATE '2026-01-07'
+    AND "time" BETWEEN '18:00:00' and '23:59:59'
+    AND uri LIKE '%/api/%'
+    AND "method" = 'GET'
+    AND uri NOT LIKE '%/search%'
+    AND "status" != 403
+    AND "status" != 429
+GROUP BY 1
+ORDER BY request_hour ASC;
+```
+
+#### What We Look For
+
+When comparing the results of these two queries, we focus on:
+- Hour-by-hour increases or sudden traffic jumps
+- Differences between website and API trends
+- Whether one traffic source remains stable while the other spikes
+- Whether the spike correlates with the time the database begins to struggle
+
+This early comparison enables us to start filtering out areas of the system that are not contributing to the problem, making it easier to focus debugging efforts on the portions of the application seeing the most abnormal growth.
+
+### 3. Break Down Web Traffic: Browser vs Crawler
+
+After comparing website and API traffic, the next step is to break down web traffic into crawler (bot) traffic versus non-crawler (browser/user) traffic. This helps verify whether the outage is driven by legitimate users or by automated crawlers.
+
+> [!Note]
+> If the previous step revealed a spike in API traffic, this section can often be skipped, as the primary source of the load has already been identified (API users).
+
+#### Queries: 
+
+- Non-Bot Requests (Presumed Browsers/Users): Query excludes known bots and common cached. endpoints:
+
+```sql
+SELECT
+    date_trunc(
+        'hour',
+        parse_datetime(
+            concat(cast(date AS varchar), ' ', time),
+            'yyyy-MM-dd HH:mm:ss'
+        )
+    ) AS request_hour,
+    COUNT(*) AS requests
+FROM cloudfront_logs
+WHERE 
+    "date" = DATE '2026-01-07'
+    AND "time" BETWEEN '18:00:00' AND '23:59:59'
+    AND "method" = 'GET'
+    AND "user_agent" NOT LIKE '%bingbot%'
+    AND "user_agent" NOT LIKE '%Googlebot%'
+    AND "user_agent" NOT LIKE '%Applebot%'
+    AND "user_agent" NOT LIKE '%openai.com/searchbot%'
+    AND "user_agent" NOT LIKE '%openai.com/gptbot%'
+    AND "user_agent" NOT LIKE '%https://openai.com/bot%'
+    AND "user_agent" NOT LIKE '%msnbot%'
+    AND "uri" NOT LIKE '%feed%'
+    AND "uri" NOT LIKE '%/api%'
+    AND "uri" NOT LIKE '%/podcast%'
+    AND "uri" NOT LIKE '%ses%'
+    AND "status" != 403
+    AND "status" != 429
+GROUP BY 1
+ORDER BY request_hour ASC;
+```
+
+- Known crawler requests: Captures requests from common crawlers and bots.
+
+```sql
+SELECT
+    date_trunc(
+        'hour',
+        parse_datetime(
+            concat(cast(date AS varchar), ' ', time),
+            'yyyy-MM-dd HH:mm:ss'
+        )
+    ) AS request_hour,
+    COUNT(*) AS requests
+FROM cloudfront_logs
+WHERE
+    "date" = DATE '2026-01-07'
+    AND "time" BETWEEN '18:00:00' AND '23:59:59'
+    AND (
+        "user_agent" LIKE '%bingbot%'
+        OR "user_agent" LIKE '%Googlebot%'
+        OR "user_agent" LIKE '%Applebot%'
+        OR "user_agent" LIKE '%openai.com/searchbot%'
+        OR "user_agent" LIKE '%openai.com/gptbot%'
+        OR "user_agent" LIKE '%https://openai.com/bot%'
+        OR "user_agent" LIKE '%msnbot%'
+    )
+    AND "method" = 'GET'
+    AND "uri" NOT LIKE '%feed%'
+    AND "uri" NOT LIKE '%/api%'
+    AND "uri" NOT LIKE '%/podcast%'
+    AND "uri" NOT LIKE '%ses%'
+    AND "status" != 403
+    AND "status" != 429
+GROUP BY 1
+ORDER BY request_hour ASC;
+```
+
+#### What We Look For
+
+- Abnormal bot traffic: Known crawlers usually maintain consistent request rates, even during an outage.
+- Spikes in browser traffic: Rapid increases in browser/user requests often indicate that automated clients or real users are triggering the performance issue.
+
+This step helps determine whether the degradation was caused by known automated clients or by actual users of our web interface.
+
+### 4. Identify High-Volume Endpoints
+
+the next step is to identify which endpoints or views are receiving the highest number of requests during the outage. This helps narrow down further the areas of the application that are contributing most to the load.
+
+#### Queries used
+
+The following Athena query aggregates requests by endpoint root, filtering out known bots and low-impact or cached routes:
+
+```sql
+SELECT
+    date_trunc(
+        'hour',
+        parse_datetime(
+            concat(cast(date AS varchar), ' ', time),
+            'yyyy-MM-dd HH:mm:ss'
+        )
+    ) AS request_hour,
+    '/' || split_part(uri, '/', 2) AS uri_root,
+    COUNT(*) AS requests
+FROM cloudfront_logs
+WHERE 
+    "date" = DATE '2026-01-07'
+    AND "time" BETWEEN '18:00:00' AND '23:59:59'
+    AND "method" = 'GET'
+    AND "user_agent" NOT LIKE '%bingbot%'
+    AND "user_agent" NOT LIKE '%Googlebot%'
+    AND "user_agent" NOT LIKE '%Applebot%'
+    AND "user_agent" NOT LIKE '%openai.com/searchbot%'
+    AND "user_agent" NOT LIKE '%openai.com/gptbot%'
+    AND "user_agent" NOT LIKE '%https://openai.com/bot%'
+    AND "user_agent" NOT LIKE '%msnbot%'
+    AND "uri" NOT LIKE '%feed%'
+    AND "uri" NOT LIKE '%/api%'
+    AND "uri" NOT LIKE '%/podcast%'
+    AND "uri" NOT LIKE '%ses%'
+    AND "status" != 403
+    AND "status" != 429
+GROUP BY 1, 2
+HAVING COUNT(*) > 1000
+ORDER BY request_hour ASC, requests DESC;
+```
+
+> [!NOTE]
+> If API requests were identified as the main contributor to the outage in the earlier step, this query can be easily tweaked to focus on API activity by adjusting the uri filters to include /api/ endpoints instead of excluding them.
+
+#### What We Look For
+
+- **High-traffic endpoints:** Identify which parts of the application are receiving disproportionate load.
+- **Patterns over time:** Observe endpoints that consistently spike in consecutive hours or align with the start of the outage.
+
+> [!TIP]
+> If the database is still reporting through RDS Performance Insights, cross-check queries. Endpoints with high request counts should correspond to queries showing high active sessions or long execution times, confirming their impact on database performance.
 
 ## Django
 
