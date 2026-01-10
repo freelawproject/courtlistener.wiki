@@ -377,6 +377,14 @@ ORDER BY request_hour ASC, requests DESC;
 > [!TIP]
 > If the database is still reporting through RDS Performance Insights, cross-check queries. Endpoints with high request counts should correspond to queries showing high active sessions or long execution times, confirming their impact on database performance.
 
+### 4.1 Cross-Reference Website Spikes With Plausible (Optional)
+
+If the outage appears to be driven by website traffic rather than API load, it can be useful to cross-reference the high-volume endpoints identified in the previous step with pageview data from [Plausible](https://plausible.io/courtlistener.com). This helps confirm whether the spike was caused by a specific page suddenly becoming viral or receiving abnormal attention.
+
+> [!NOTE]
+> We're sending sampled traffic to Plausible. To estimate the actual request volume, multiply Plausible’s pageview counts by 10. This adjustment makes Plausible data comparable to traffic volumes observed in CloudFront and Athena logs.
+
+
 ## Django
 
 These logs don't tend to say much, but you can get them in k9s by selecting the `deployment` object type (<kbd>: deployment</kbd>), pressing <kbd>l</kbd> for logs, and then <kbd>0</kbd> to see the latest logs. 
