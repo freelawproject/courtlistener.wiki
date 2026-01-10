@@ -147,6 +147,9 @@ We usually use the following sources to pinpoint the window:
 > Always make sure that the time ranges you are reviewing in RDS metrics, Performance Insights, and CloudWatch dashboards are set to UTC.
 All Athena queries and comparison tables assume UTC timestamps, so mixing time zones can lead to incorrect analysis or mismatched windows.
 
+> [!TIP]
+> After identifying the affected time window, it can be helpful to include a few hours before and after the outage to capture trends leading up to the issue. This suggestion applies to subsequent steps up to Step 4. After Step 4, focus only on the narrowed window, using the information collected through earlier analyses to identify what is causing the outage.
+
 ### 2. Compare Website Traffic vs API Traffic
 
 Once the affected time window is identified, the next step is to compare website traffic vs API traffic. This helps pinpoint whether the spike or degradation originated from user-facing pages, automated clients, or API clients.
