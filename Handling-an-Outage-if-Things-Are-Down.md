@@ -143,6 +143,9 @@ We usually use the following sources to pinpoint the window:
   -  **Average Active Sessions (AAS):** During outages, AAS typically shows a clear upward trend until the database hits its maximum number of connections.
   - Many queries logged here include a short comment that provides context (e.g., user_id, URL, or Django view name). This can hint at which parts of the application or endpoints are contributing to the outage.
 
+> [!CAUTION]
+> We’ve noticed that when the database is under very heavy load, it can stop sending logs to the Performance Insights panel. If the report looks empty but the site is not loading, check other RDS metrics, such as CPU usage and free memory, to confirm database activity.
+
 > [!TIP]
 > Always make sure that the time ranges you are reviewing in RDS metrics, Performance Insights, and CloudWatch dashboards are set to UTC.
 All Athena queries and comparison tables assume UTC timestamps, so mixing time zones can lead to incorrect analysis or mismatched windows.
