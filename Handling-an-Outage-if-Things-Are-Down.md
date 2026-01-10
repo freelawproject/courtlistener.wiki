@@ -159,9 +159,10 @@ Here are the standard Athena queries used to extract hourly request counts for b
 
 - Website Requests
 
-For non-API requests, feeds and podcasts are excluded because they are cached and typically not a source of database load:
+For non-API requests, /feeds, /podcasts and  are excluded because they are cached and typically not a source of database load:
 
 ```sql
+-- Count hourly website requests excluding API, feeds, podcasts, SES endpoint, and blocked status codes
 SELECT
     date_trunc(
         'hour',
@@ -169,19 +170,19 @@ SELECT
             concat(cast(date AS varchar), ' ', time),
             'yyyy-MM-dd HH:mm:ss'
         )
-    ) AS request_hour,
-    COUNT(*) AS requests
+    ) AS request_hour,  -- Truncate to hourly buckets
+    COUNT(*) AS requests  -- Count of requests per hour
 FROM cloudfront_logs
 WHERE 
     "date" = DATE '2026-01-07'
-    AND "time" BETWEEN '18:00:00' and '23:59:59'
+    AND "time" BETWEEN '18:00:00' and '23:59:59'  -- Outage window
     AND "method" = 'GET'
-    AND "uri" NOT LIKE '%feed%'
-    AND "uri" NOT LIKE '%/api%'
-    AND "uri" NOT LIKE '%/podcast%'
-    AND "uri" NOT LIKE '%ses%'
-    AND "status" != 403
-    AND "status" != 429
+    AND "uri" NOT LIKE '%/feed/%'  -- Exclude cached feeds
+    AND "uri" NOT LIKE '%/api%'    -- Exclude API calls
+    AND "uri" NOT LIKE '%/podcast%' -- Exclude cached podcasts
+    AND "uri" NOT LIKE '%/ses/%'   -- Exclude SES webhook endpoint
+    AND "status" != 403  -- Exclude blocked requests
+    AND "status" != 429  -- Exclude rate-limited requests
 GROUP BY 1
 ORDER BY request_hour ASC;
 ```
@@ -191,6 +192,7 @@ ORDER BY request_hour ASC;
 For API traffic, we exclude the search endpoint because it does not hit the database and typically does not contribute to DB saturation:
 
 ```sql
+-- Count hourly API requests, excluding search endpoint and blocked status codes
 SELECT
     date_trunc(
         'hour',
@@ -198,17 +200,17 @@ SELECT
             concat(cast(date AS varchar), ' ', time),
             'yyyy-MM-dd HH:mm:ss'
         )
-    ) AS request_hour,
-    COUNT(*) AS requests
+    ) AS request_hour,  -- Truncate to hourly buckets
+    COUNT(*) AS requests  -- Count of API requests per hour
 FROM cloudfront_logs
 WHERE
     "date" = DATE '2026-01-07'
-    AND "time" BETWEEN '18:00:00' and '23:59:59'
-    AND uri LIKE '%/api/%'
+    AND "time" BETWEEN '18:00:00' and '23:59:59'  -- Outage window
+    AND uri LIKE '%/api/%'  -- Only API requests
+    AND uri NOT LIKE '%/search%'  -- Exclude search endpoint
     AND "method" = 'GET'
-    AND uri NOT LIKE '%/search%'
-    AND "status" != 403
-    AND "status" != 429
+    AND "status" != 403  -- Exclude blocked requests
+    AND "status" != 429  -- Exclude rate-limited requests
 GROUP BY 1
 ORDER BY request_hour ASC;
 ```
@@ -235,6 +237,7 @@ After comparing website and API traffic, the next step is to break down web traf
 - Non-Bot Requests (Presumed Browsers/Users): Query excludes known bots and common cached. endpoints:
 
 ```sql
+-- Count hourly browser/user traffic excluding known bots and cached endpoints
 SELECT
     date_trunc(
         'hour',
@@ -249,6 +252,7 @@ WHERE
     "date" = DATE '2026-01-07'
     AND "time" BETWEEN '18:00:00' AND '23:59:59'
     AND "method" = 'GET'
+    -- Exclude known bots
     AND "user_agent" NOT LIKE '%bingbot%'
     AND "user_agent" NOT LIKE '%Googlebot%'
     AND "user_agent" NOT LIKE '%Applebot%'
@@ -256,10 +260,11 @@ WHERE
     AND "user_agent" NOT LIKE '%openai.com/gptbot%'
     AND "user_agent" NOT LIKE '%https://openai.com/bot%'
     AND "user_agent" NOT LIKE '%msnbot%'
-    AND "uri" NOT LIKE '%feed%'
+    -- Exclude cached or low-impact endpoints
+    AND "uri" NOT LIKE '%/feed/%'
     AND "uri" NOT LIKE '%/api%'
     AND "uri" NOT LIKE '%/podcast%'
-    AND "uri" NOT LIKE '%ses%'
+    AND "uri" NOT LIKE '%/ses/%'
     AND "status" != 403
     AND "status" != 429
 GROUP BY 1
@@ -269,6 +274,7 @@ ORDER BY request_hour ASC;
 - Known crawler requests: Captures requests from common crawlers and bots.
 
 ```sql
+-- Count hourly requests from known crawlers/bots
 SELECT
     date_trunc(
         'hour',
@@ -292,10 +298,11 @@ WHERE
         OR "user_agent" LIKE '%msnbot%'
     )
     AND "method" = 'GET'
-    AND "uri" NOT LIKE '%feed%'
+    -- Exclude cached or low-impact endpoints
+    AND "uri" NOT LIKE '%/feed/%'
     AND "uri" NOT LIKE '%/api%'
     AND "uri" NOT LIKE '%/podcast%'
-    AND "uri" NOT LIKE '%ses%'
+    AND "uri" NOT LIKE '%/ses/%'
     AND "status" != 403
     AND "status" != 429
 GROUP BY 1
@@ -318,6 +325,7 @@ the next step is to identify which endpoints or views are receiving the highest 
 The following Athena query aggregates requests by endpoint root, filtering out known bots and low-impact or cached routes:
 
 ```sql
+-- Count requests per endpoint root, filtering out bots and low-impact routes
 SELECT
     date_trunc(
         'hour',
@@ -325,14 +333,15 @@ SELECT
             concat(cast(date AS varchar), ' ', time),
             'yyyy-MM-dd HH:mm:ss'
         )
-    ) AS request_hour,
-    '/' || split_part(uri, '/', 2) AS uri_root,
-    COUNT(*) AS requests
+    ) AS request_hour,  -- Hourly bucket
+    '/' || split_part(uri, '/', 2) AS uri_root,  -- Top-level endpoint
+    COUNT(*) AS requests  -- Number of requests per endpoint per hour
 FROM cloudfront_logs
 WHERE 
     "date" = DATE '2026-01-07'
     AND "time" BETWEEN '18:00:00' AND '23:59:59'
     AND "method" = 'GET'
+    -- Exclude known bots
     AND "user_agent" NOT LIKE '%bingbot%'
     AND "user_agent" NOT LIKE '%Googlebot%'
     AND "user_agent" NOT LIKE '%Applebot%'
@@ -340,10 +349,10 @@ WHERE
     AND "user_agent" NOT LIKE '%openai.com/gptbot%'
     AND "user_agent" NOT LIKE '%https://openai.com/bot%'
     AND "user_agent" NOT LIKE '%msnbot%'
-    AND "uri" NOT LIKE '%feed%'
+    AND "uri" NOT LIKE '%/feed/%'
     AND "uri" NOT LIKE '%/api%'
     AND "uri" NOT LIKE '%/podcast%'
-    AND "uri" NOT LIKE '%ses%'
+    AND "uri" NOT LIKE '%/ses/%'
     AND "status" != 403
     AND "status" != 429
 GROUP BY 1, 2
@@ -352,7 +361,7 @@ ORDER BY request_hour ASC, requests DESC;
 ```
 
 > [!NOTE]
-> If API requests were identified as the main contributor to the outage in the earlier step, this query can be easily tweaked to focus on API activity by adjusting the uri filters to include /api/ endpoints instead of excluding them.
+> If API requests were identified as the main contributor to the outage, this query can be tweaked to include /api/ endpoints instead of excluding them. Additionally, the query can be adjusted to review crawler/bot activity by modifying the user_agent filters, which is useful if bot traffic is suspected to be contributing to the outage.
 
 #### What We Look For
 
