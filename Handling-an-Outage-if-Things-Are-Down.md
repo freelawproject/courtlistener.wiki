@@ -756,23 +756,21 @@ Add it to the `blocklist` [IP Set](https://us-east-1.console.aws.amazon.com/wafv
 
 ## Getting the username of an API request by IP
 
-You can get the username associated with an IP address that's making API requests: 
+The `ip_lookup` Django management command allows you to look up users by IP address for a given period of time. If you want to know the username behind an IP address, this is the tool: 
 
 ```
-from cl.lib.redis_utils import get_redis_interface
-def get_user_by_ip(r, date_str, ip_address):
-    # Get the key for the specific day
-    key = f"api:v4.d:{date_str}.ip_map"
+# Pass IPs as arguments
+./manage.py ip_lookup 192.168.1.1 10.0.0.2
 
-    # Get the user_id associated with the IP address
-    user_id = r.hget(key, ip_address)
-    return user_id
+# Pipe from a file
+cat ips.txt | ./manage.py ip_lookup --stdin
 
-r = get_redis_interface("STATS")
-get_user_by_ip(r, '2023-06-01', 'x.x.x.x')
+# Search more days
+./manage.py ip_lookup --days 30 192.168.1.1
 ```
 
-I think this has a bug that it only returns one username even if there are more than one on an IP.
+This will print the username, date, link to their profile in admin, and a link to them in Zoho if applicable.
+
 
 ## Blocking API access for a user
 
