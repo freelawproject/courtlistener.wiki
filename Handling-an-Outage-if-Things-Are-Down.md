@@ -778,7 +778,18 @@ Two approaches:
 
 1. If they're abusing the RECAP APIs, simply yank their permission for those APIs.
 
-2. If they're abusing a different API, add their name to the throttle override section of the settings, push that to `main`, and deploy it via CI.
+2. If they're abusing a different API, you can add or tweak a throttle for them here: 
+
+    https://www.courtlistener.com/admin/api/apithrottle/
+
+    Note that throttles are cached for about five minutes. If you need to bust the cache:
+
+    ```
+    from cl.lib.decorators import clear_tiered_cache
+    clear_tiered_cache()
+    ```
+
+    That will clear the cache on that pod and in redis. If you want the local cache cleared on all the other pods, re-deploy them or wait five minutes.
 
 
 ## Dealing with a viral webpage
