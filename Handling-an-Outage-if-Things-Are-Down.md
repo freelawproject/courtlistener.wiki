@@ -419,6 +419,19 @@ This doesn't seem to have logs.
 Possible solutions include:
 
 1. If the issue is related to a running Django command, stop the command to allow the cluster to recover. Then, reduce the rate at which the command indexes documents into Elasticsearch before restarting it.
+1. Use claude to analyze current tasks:
+
+        apt update
+        apt install jq
+        export ES_USER=elastic
+        export ES_PASS=xxx
+        curl -X GET "${ELASTICSEARCH_DSN_HOST}/_tasks?detailed=true&actions=*search" -k -u ${ES_USER}:${ES_PASS}  | jq
+
+    From here, copy the details locally, and point claude at them with a prompt like:
+
+    > Check out @/tmp/queries.json and look for trends. These are search queries that are being sent to our search engine. Our search engine is down because it's getting hit so hard, and so we're trying to see if we can figure out what the problem is. How many queries total are there in this data dump? Give me an example of some duplicate queries you see (simplified into plain english). Print your analysis to screen, and then use gh to post a private markdown gist with your analysis.
+
+        
 1. Identify the queries causing high load:
     - Use the Grafana Loki Explorer to analyze `__aws_s3_lb` logs.
     - Filter the logs based on the search type associated with the load increase.
