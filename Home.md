@@ -46,12 +46,9 @@ Think there's something missing below? Wish you understood something? Tell someb
 
 ### For Servers
  - [Fixing an outage][outage]
-
-[outage]: https://github.com/freelawproject/courtlistener/wiki/Handling-an-Outage-if-Things-Are-Down
-
-### For API Users
  - [Fixing a WAF blockage][waf]
 
+[outage]: https://github.com/freelawproject/courtlistener/wiki/Handling-an-Outage-if-Things-Are-Down
 [waf]: https://github.com/freelawproject/courtlistener/wiki/How-to-diagnose-a-user-that's-blocked-by-the-WAF-Cloudfront
 
 ### For Replication
