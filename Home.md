@@ -47,9 +47,11 @@ Think there's something missing below? Wish you understood something? Tell someb
 ### For Servers
  - [Fixing an outage][outage]
  - [Fixing a WAF blockage][waf]
+ - [Blocking ASN in AWS WAF][asn-block]
 
 [outage]: https://github.com/freelawproject/courtlistener/wiki/Handling-an-Outage-if-Things-Are-Down
 [waf]: https://github.com/freelawproject/courtlistener/wiki/How-to-diagnose-a-user-that's-blocked-by-the-WAF-Cloudfront
+[asn-block]: https://github.com/freelawproject/courtlistener/wiki/Blocking-ASN-in-AWS-WAF
 
 ### For Replication
  - [Setting up a new replica for a customer][new-db]
