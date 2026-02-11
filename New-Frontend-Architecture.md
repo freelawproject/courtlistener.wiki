@@ -96,6 +96,33 @@ flag.save()
 
 [waffle-settings]: https://github.com/freelawproject/courtlistener/blob/main/cl/settings/third_party/waffle.py
 
+---
+
+## ⚠️ Legacy Template Compatibility
+
+The new frontend stack **only works in templates that extend `new_base.html`**. Legacy templates (those extending `base.html`) do not have the infrastructure to support these tools:
+
+| What's missing in `base.html` | Impact |
+|-------------------------------|--------|
+| Tailwind CSS stylesheet | Tailwind utility classes won't render — elements will be unstyled or broken |
+| Alpine.js script | Any Alpine-powered interactivity (e.g. copy-to-clipboard, dropdowns) will silently fail |
+| `{% require_script %}` tag support | Alpine component/plugin scripts won't be injected |
+
+### What this means in practice
+
+- **Do not use Cotton components in legacy templates.** Many Cotton components depend on Alpine and/or Tailwind. Even if a component appears to render, interactive features will be broken and styling will be wrong.
+- **Do not use Tailwind classes in legacy templates.** They won't be compiled or applied.
+- **Do not use `{% require_script %}` in legacy templates.** It's a no-op outside of `new_base.html`.
+
+If you need similar functionality in a page that hasn't been redesigned yet, use the existing stack (Bootstrap, jQuery, DTL includes) until that page is migrated to the new design. As a last resort, you can also make sure to include required scripts/styles manually (e.g. [contact form][contact-form]), but for the most part you'll want to avoid doing this.
+
+### How to tell which stack a template uses
+
+Check what the template extends:
+- `{% extends "base.html" %}` → **Legacy.** Use Bootstrap, jQuery, includes.
+- `{% extends "new_base.html" %}` → **New stack.** Use Tailwind, Alpine, Cotton.
+
+[contact-form]: https://github.com/freelawproject/courtlistener/blob/main/cl/simple_pages/templates/contact_form.html
 
 ---
 
