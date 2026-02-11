@@ -37,9 +37,11 @@ The major components of CourtListener are:
 
  - Elasticsearch - For making things searchable and triggering Search alerts.
 
+ - Python/Django/et al - And their associated bits and pieces.
+
  - React and HTMX (soon: TailwindCSS, Django Cotton and AlpineJS) - We've tried to use React in some places but the tool we generally reach for is HTMX. However, we're undergoing a comprehensive redesign of the entire front-end, and new templates will use a different stack: TailwindCSS, Django Cotton and AlpineJS. You can read more about this [here](https://github.com/freelawproject/courtlistener/wiki/New-Frontend-Architecture).
 
- - Python/Django/et al - And their associated bits and pieces.
+> **⚠️ Important:** The new frontend tools (Tailwind, Django Cotton, Alpine.js) **only work in redesigned templates** that extend `new_base.html`. Legacy templates extending `base.html` do not load the required stylesheets or scripts. If you're working on a page that hasn't been migrated yet, use the existing stack (Bootstrap, jQuery, DTL includes). See the [New Frontend Architecture](https://github.com/freelawproject/courtlistener/wiki/New-Frontend-Architecture) page for details.
 
 Here is a visual overview of our products, tools, and data (version as of 5.14.2025):
 [overview.pdf](https://github.com/user-attachments/files/20214750/overview.pdf)
