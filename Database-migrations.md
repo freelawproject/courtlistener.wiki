@@ -25,13 +25,21 @@ The tips and notes below keep us more or less in a happy place.
 
 # Steps to Making New Migrations
 
-1. Create the migration files
-    1. Create a Django migration file without running it using `docker exec -it cl-django python manage.py makemigrations <app_name>`
-        - Give the migration file a name of what it does.
-        - If the migration doesn't do anything (like, it just tweaks the `choices` parameter), give it a `_noop.py` suffix.
-    2. Generate raw SQL for the migration you just made on the command line using `docker exec -it cl-django python manage.py sqlmigrate <module_name> <id_of_migration>`.
-    3. Make a file for our replica: Copy and paste that into a `.sql` file right next to to the migration file that was generated (give the SQL file the same name as the migration file). Modify this file so that it does not include triggers.
-    3. Make a file for our customers: Copy and paste it into a second file next to the migration that was generated. Again, give it the same file name, but this time give it the ending `_customers.sql`. Modify this second file so that it does not migrate event tables or add triggers.
+1. Make necessary changes to the Django models for which the migration applies to.
+
+2. Create the migration files:
+    1. Create a Django migration file: `docker exec -it cl-django python manage.py makemigrations <app_name>`
+        - This creates a `.py` migration file under the "migration" folder for the specific app.         
+        - Keeping the `migration_id` at the beginning of the filename, rename the rest of the filename to describe what this migration does.
+        - Add `_noop.py` suffix if the migration doesn't do anything (like, it just tweaks the `choices` parameter).
+    2. Generate raw SQL for the migration: `docker exec -it cl-django python manage.py sqlmigrate <app_name> <migration_id>`
+    3. Make a SQL file for our replica:
+        - In the same "migration" folder, make a new `.sql` file with the same filename as the `.py` migration file generated above.
+        - Copy and paste the generated raw SQL (from step ii) into the new `.sql` file. The raw SQL begins with "BEGIN;" and ends of "COMMIT;".
+        - Remove any SQL commands that include "triggers", see below on why.
+    3. Make a SQL file for our customers:
+        - In the same "migration" folder, make a copy of the `.sql` file made in step iii, rename the file to add `_customers` suffix.
+        - Remove any SQL commands that include "event" or "triggers", see below on why.
     4. Tweak the raw SQL files as needed to avoid the issues outlined below, if any.
 
     This table outlines the differences of the migrations:
@@ -45,6 +53,16 @@ The tips and notes below keep us more or less in a happy place.
 2. Update the bulk data script. 
     - Look for the script in `scripts/make_bulk_data.sh`, and update it to add/remove whatever columns you need to.
     - Add a line to the bulk data documentation - noting the change - with a release note containing the date and explaining the change(s).
+
+3. Apply the migration locally and test the migration as needed
+    - Apply the migration: `docker exec -it cl-django python manage.py migrate`
+    - Verify the migration was successful through the admin panel
+
+4. (Optional) Occasionally, you may find that you need to undo & redo the last local migration
+    - Undo the last local migration by reapplying the last migration before the current migration: `docker exec -it cl-django python manage.py migrate <app_name> <last_migration_id>`
+    - Make your changes
+    - Check the output from `docker exec -it cl-django python manage.py makemigrations --dry-run` to confirm it's consistent with your expectations
+    - Redo step 2 above to make the migration files
 
 
 # Migrating Event Tables and Triggers
