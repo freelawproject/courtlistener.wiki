@@ -176,6 +176,10 @@ This design comports with [factor three][3] of the 12-factor app guidelines.
 
 ## Guidelines for Contributions
 
+If you're using Claude Code, we have a [dedicated workflow page][claude-code] that covers the process end to end.
+
+[claude-code]: https://github.com/freelawproject/courtlistener/wiki/Developing-with-Claude-Code
+
 For the most part, we use [Github flow][flow] to get our work done. Our [BDFL][bdfl] is [@mlissner][me]. For better and/or for worse,
 he doesn't care too much about git, provided things get done smoothly and his life is fairly easy. What that means generally is:
 

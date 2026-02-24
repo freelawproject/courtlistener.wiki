@@ -79,6 +79,7 @@ Think there's something missing below? Wish you understood something? Tell someb
     - [Working with Celery][celery]
     - [The Development DB][devdb]
     - [New Frontend Architecture][front]
+    - [Developing with Claude Code][claude]
  - [Database migrations][dbm]
 
 [docs]: https://github.com/freelawproject/courtlistener/wiki/Getting-Started-Developing-CourtListener
@@ -88,6 +89,7 @@ Think there's something missing below? Wish you understood something? Tell someb
 [celery]: https://github.com/freelawproject/courtlistener/wiki/Working-with-Celery-on-CourtListener
 [devdb]: https://github.com/freelawproject/courtlistener/wiki/The-CourtListener-Development-Database
 [front]: https://github.com/freelawproject/courtlistener/wiki/New-Frontend-Architecture
+[claude]: https://github.com/freelawproject/courtlistener/wiki/Developing-with-Claude-Code
 
 ## Architecture
 
