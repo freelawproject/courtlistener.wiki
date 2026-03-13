@@ -11,13 +11,8 @@ Think there's something missing below? Wish you understood something? Tell someb
 ## Maintenance tasks for FLP Staff
 
 ### For Users
- - [I can't log in, but I changed my password][username-vs-email]
- - [My email address is blocked][blocked-emails]
- - [I can't log in after changing my email address][changed-email]
- - [Can I change my username?][username]
- - [How to handle disputed membership payments][d-mem]
- - [I leaked my API token. Help!][token]
- - [How to block API access][block-api]
+
+The items from this section have been moved to the wiki
 
 [username-vs-email]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#cant-sign-in-despite-resetting-password
 [blocked-emails]: https://github.com/freelawproject/courtlistener/wiki/Helping-people-with-sign%E2%80%90in-and-email-problems#blocked-email-addresses
