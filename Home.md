@@ -22,12 +22,6 @@ The items from this section have been moved to the wiki
 [token]: https://github.com/freelawproject/courtlistener/wiki/How-to-update-an-API-token
 [block-api]: https://github.com/freelawproject/courtlistener/wiki/How-to-block-a-user's-API-access
 
-### For @recap.email
-
- - [@recap.email didn't capture a notification. Help?][re-fail]
-
-[re-fail]: https://github.com/freelawproject/courtlistener/wiki/@recap.email-didn't-capture-an-email-from-PACER.-Help%3F
-
 ### For dockets
 
  - [Merging two dockets][merge]
